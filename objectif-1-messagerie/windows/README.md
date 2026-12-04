@@ -25,4 +25,5 @@ Les écrans ne changent pas : votre travail est de **concevoir vos modèles TMod
 - Init : `NGomaTm.kt` (`DB_VERSION` : l'incrémenter repart d'une base vide).
 - Exemple de modèle : `models/Note.kt`.
 
+- Test Git: Delfred Tene
 - Test Git : Papa Ibrahima SAMB
