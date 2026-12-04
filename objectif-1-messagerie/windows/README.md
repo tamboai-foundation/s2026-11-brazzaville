@@ -26,3 +26,4 @@ Les écrans ne changent pas : votre travail est de **concevoir vos modèles TMod
 - Exemple de modèle : `models/Note.kt`.
 
 - Test Git: Delfred Tene
+- Test Git : Papa Ibrahima SAMB
