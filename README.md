@@ -30,3 +30,4 @@ Posez vos questions à votre Team Lead, puis à la formation (contact@tamboai.co
 - Test Git : Delfred Fossi
 - Test Git : Evan's Ambadiang
 - Test Git : Papa Ibrahima SAMB
+- Test Git : Joselito
