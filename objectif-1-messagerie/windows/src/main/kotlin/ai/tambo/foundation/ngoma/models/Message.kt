@@ -13,6 +13,7 @@ class Message : TModel<Message>() {
     var text = TextField().default("")
     var author = ModelField(User::class)
     var conversation = ModelField(Conversation::class)
+    var replyTo = ModelField(Message::class)
     var sentAt = TimeField()
     var editedAt = TimeField()
     var isDeleted = BoolField()
@@ -20,6 +21,7 @@ class Message : TModel<Message>() {
     @TMignore var text_ by text
     @TMignore var author_ by author
     @TMignore var conversation_ by conversation
+    @TMignore var replyTo_ by replyTo
     @TMignore var sentAt_ by sentAt
     @TMignore var editedAt_ by editedAt
     @TMignore var isDeleted_ by isDeleted
