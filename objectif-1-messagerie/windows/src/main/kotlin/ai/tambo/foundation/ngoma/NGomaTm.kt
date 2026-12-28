@@ -1,6 +1,6 @@
 package ai.tambo.foundation.ngoma
 
-import ai.tambo.foundation.ngoma.models.Note
+import ai.tambo.foundation.ngoma.models.*
 import ai.tambo.tmodeler.db.Tdb
 import ai.tambo.tmodeler.extension.synchronization.core.TServerConfigBase
 import ai.tambo.tmodeler.modeler.TModeler
@@ -22,5 +22,17 @@ object NGomaTm {
                 .start()!!
         )
         Note.tms.commit()
+
+        // Les dix modèles de la tâche F1-15
+        User.tms.commit()
+        Conversation.tms.commit()
+        ConversationMember.tms.commit()
+        Message.tms.commit()
+        MessageReaction.tms.commit()
+        Post.tms.commit()
+        PostLike.tms.commit()
+        PostComment.tms.commit()
+        CommentLike.tms.commit()
+        Session.tms.commit()
     }
 }
