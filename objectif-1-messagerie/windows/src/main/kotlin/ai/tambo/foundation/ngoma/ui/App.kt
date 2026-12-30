@@ -304,7 +304,7 @@ fun ConversationScreen(conv: Conversation, messaging: MessagingBridge) {
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             items(messages, key = { it.id }) { m ->
-                val mine = m.authorId == 1
+                val mine = m.authorId == ME
                 val quoted = m.replyToId?.let { rid -> messages.firstOrNull { it.id == rid } }
                 Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
                     Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
