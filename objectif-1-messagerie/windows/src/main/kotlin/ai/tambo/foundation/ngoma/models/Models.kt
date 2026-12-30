@@ -1,11 +1,9 @@
 package ai.tambo.foundation.ngoma.models
 
-
-
 import ai.tambo.tmodeler.field.advanced.BoolField
 import ai.tambo.tmodeler.field.advanced.EnumField
 import ai.tambo.tmodeler.field.advanced.ModelField
-import ai.tambo.tmodeler.field.common.IntField
+import ai.tambo.tmodeler.field.common.IntField      // TODO: vérifier le chemin d'import d'IntField
 import ai.tambo.tmodeler.field.common.TextField
 import ai.tambo.tmodeler.model.TMignore
 import ai.tambo.tmodeler.model.TModel
@@ -28,13 +26,13 @@ import ai.tambo.tmodeler.ms.Tms
 
 enum class MediaKind { NONE, IMAGE, VIDEO }
 
-
+/** 4.1 Personne inscrite. identifier = téléphone OU e-mail, unique. */
 class User : TModel<User>() {
     var identifier   = TextField().unique().notNull().default("")
     var name         = TextField().notNull().default("")
     var bio          = TextField().default("")
-    var passwordHash = TextField().notNull().default("")
-    var salt         = TextField().notNull().default("")
+    var passwordHash = TextField().notNull().default("")   // PBKDF2, jamais exposé à l'UI
+    var salt         = TextField().notNull().default("")   // sel aléatoire propre à l'utilisateur
     var joinedAt     = IntField().default(0)
 
     @TMignore var identifier_   by identifier
@@ -47,7 +45,7 @@ class User : TModel<User>() {
     companion object { val tms by lazy { Tms(User::class) } }
 }
 
-
+/** 4.2 Fil de discussion. Les réglages personnels sont sur ConversationMember. */
 class Conversation : TModel<Conversation>() {
     var title     = TextField().default("")
     var createdAt = IntField().default(0)
@@ -58,7 +56,7 @@ class Conversation : TModel<Conversation>() {
     companion object { val tms by lazy { Tms(Conversation::class) } }
 }
 
-
+/** 4.3 Lien User <-> Conversation + réglages PAR utilisateur. Unique (conversation, user). */
 class ConversationMember : TModel<ConversationMember>() {
     var conversation = ModelField(Conversation::class)
     var user         = ModelField(User::class)
@@ -79,7 +77,10 @@ class ConversationMember : TModel<ConversationMember>() {
     companion object { val tms by lazy { Tms(ConversationMember::class) } }
 }
 
-
+/**
+ * 4.4 Message. replyTo = message de la MÊME conversation (auto-référence, facultative).
+ * Suppression = soft delete (deleted = true ; le DTO renvoie text = "").
+ */
 class Message : TModel<Message>() {
     var conversation = ModelField(Conversation::class)
     var author       = ModelField(User::class)
@@ -100,7 +101,7 @@ class Message : TModel<Message>() {
     companion object { val tms by lazy { Tms(Message::class) } }
 }
 
-
+/** 4.5 Réaction emoji. Unique (message, user) : une réaction par personne. */
 class MessageReaction : TModel<MessageReaction>() {
     var message = ModelField(Message::class)
     var user    = ModelField(User::class)
@@ -115,7 +116,7 @@ class MessageReaction : TModel<MessageReaction>() {
     companion object { val tms by lazy { Tms(MessageReaction::class) } }
 }
 
-
+/** 4.6 Publication : légende non vide OU média. mediaKind cohérent avec mediaPath. */
 class Post : TModel<Post>() {
     var author    = ModelField(User::class)
     var caption   = TextField().default("")
@@ -134,7 +135,7 @@ class Post : TModel<Post>() {
     companion object { val tms by lazy { Tms(Post::class) } }
 }
 
-
+/** 4.7 « J'aime » sur une publication. Unique (post, user), toggle. */
 class PostLike : TModel<PostLike>() {
     var post = ModelField(Post::class)
     var user = ModelField(User::class)
@@ -147,13 +148,17 @@ class PostLike : TModel<PostLike>() {
     companion object { val tms by lazy { Tms(PostLike::class) } }
 }
 
-
+/**
+ * 4.8 Commentaire (ou réponse si parent renseigné).
+ * Réponses sur 1 seul niveau : le parent doit être une racine, du même post.
+ * Soft delete : un commentaire supprimé reste affiché s'il a des réponses vivantes.
+ */
 class PostComment : TModel<PostComment>() {
     var post     = ModelField(Post::class)
     var author   = ModelField(User::class)
     var text     = TextField().notNull().default("")
     var time     = IntField().default(0)
-    var parent   = ModelField(PostComment::class)
+    var parent   = ModelField(PostComment::class)   // facultatif : parent.available()
     var editedAt = IntField().nullable()
     var deleted  = BoolField().default(false)
 
@@ -168,7 +173,7 @@ class PostComment : TModel<PostComment>() {
     companion object { val tms by lazy { Tms(PostComment::class) } }
 }
 
-
+/** 4.9 « J'aime » sur un commentaire. Unique (comment, user), toggle. */
 class CommentLike : TModel<CommentLike>() {
     var comment = ModelField(PostComment::class)
     var user    = ModelField(User::class)
@@ -181,9 +186,9 @@ class CommentLike : TModel<CommentLike>() {
     companion object { val tms by lazy { Tms(CommentLike::class) } }
 }
 
-
+/** 4.10 Utilisateur connecté : UNE seule ligne (_id = 1), pour restoreSession(). */
 class Session : TModel<Session>() {
-    var user       = ModelField(User::class)        // non renseigné = personne de connecté
+    var user       = ModelField(User::class)
     var loggedInAt = IntField().default(0)
 
     @TMignore var user_       by user
