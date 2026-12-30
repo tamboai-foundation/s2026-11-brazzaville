@@ -1,3 +1,5 @@
+
+
 package ai.tambo.foundation.ngoma.ui
 
 import ai.tambo.foundation.ngoma.bridge.AccountBridge
@@ -17,8 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Identifiant de l'utilisateur connecté dans les mocks (à remplacer par l'utilisateur de la session TModeler). */
-internal const val ME = 1
+/** Identifiant de l'utilisateur connecté (0 = personne). Alimenté par AccountBridgeTm au login / restoreSession. */
+internal var ME = 0
 
 private enum class Tab(val label: String, val icon: String) {
     Messages("Messages", "💬"),
