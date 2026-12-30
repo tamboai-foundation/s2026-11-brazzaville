@@ -1,4 +1,3 @@
-
 package ai.tambo.foundation.ngoma.models
 
 import ai.tambo.tmodeler.field.common.TextField

@@ -1,4 +1,3 @@
-
 package ai.tambo.foundation.ngoma.models
 
 import ai.tambo.tmodeler.field.common.TextField
@@ -10,9 +9,9 @@ import ai.tambo.tmodeler.field.advanced.TimeField
 import ai.tambo.tmodeler.field.advanced.BoolField
 class User : TModel<User>() {
 
-    var username = TextField().default("")
+    var username = TextField().default("").unique()
     var fullName = TextField().default("")
-    var email = TextField().default("")
+    var email = TextField().default("").unique()
     var phone = TextField().default("")
     var passwordHash = TextField().default("")
     var bio = TextField().default("")
