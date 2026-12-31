@@ -62,6 +62,7 @@ fun AuthScreen(account: AccountBridge, onDone: () -> Unit) {
     var id by remember { mutableStateOf("") }
     var pwd by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize().background(NColors.Bg), contentAlignment = Alignment.Center) {
         Card(Modifier.width(400.dp), shape = RoundedCornerShape(20.dp), elevation = 4.dp) {
@@ -71,33 +72,38 @@ fun AuthScreen(account: AccountBridge, onDone: () -> Unit) {
                 if (register) {
                     OutlinedTextField(name, { name = it }, label = { Text("Nom") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
-                OutlinedTextField(id, { id = it }, label = { Text("Téléphone ou e-mail") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(id, { id = it; error = null }, label = { Text("Téléphone ou e-mail") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
-                    pwd, { pwd = it }, label = { Text("Mot de passe") }, singleLine = true,
+                    pwd, { pwd = it; error = null }, label = { Text("Mot de passe") }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
                 )
+                error?.let { Text(it, color = NColors.Negative, fontSize = 13.sp) }
                 Button(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(12.dp),
                     onClick = {
                         busy = true
+                        error = null
                         scope.launch {
-                            if (register) account.register(name, id, pwd) else account.login(id, pwd)
-                            busy = false
-                            onDone()
+                            try {
+                                if (register) account.register(name, id, pwd) else account.login(id, pwd)
+                                onDone()
+                            } catch (e: AuthException) {
+                                error = e.message
+                            } finally {
+                                busy = false
+                            }
                         }
                     },
                 ) { Text(if (register) "S'inscrire" else "Se connecter") }
-                TextButton(onClick = { register = !register }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                TextButton(onClick = { register = !register; error = null }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(if (register) "J'ai déjà un compte" else "Créer un compte")
                 }
-                Text("Mode démo : tout identifiant est accepté.", color = NColors.Grey, fontSize = 12.sp)
             }
         }
     }
 }
-
 private enum class Filter(val label: String) { All("Toutes"), Unread("Non lues"), Pinned("Épinglées"), Archived("Archivées") }
 
 @Composable
